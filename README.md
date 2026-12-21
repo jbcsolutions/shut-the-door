@@ -126,7 +126,7 @@ Run it twice and nothing doubles up. New sessions pick it up; a running session 
 Check it's working:
 
 ```
-node ~/.claude/skills/shut-the-door/door.mjs test     # 33 checks of the whole loop, in a throwaway folder
+node ~/.claude/skills/shut-the-door/door.mjs test     # 34 checks of the whole loop, in a throwaway folder
 node ~/.claude/skills/shut-the-door/door.mjs audit    # hooks wired, mode, open doors, Chrome's load
 ```
 

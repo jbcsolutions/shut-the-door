@@ -127,7 +127,7 @@ function classify(tool, input = {}, resp) {
   // browser_batch: classify each step (no per-step response, so opens stay unkeyed)
   if (/__browser_batch$/.test(tool) && Array.isArray(input.actions)) {
     const prefix = tool.replace(/browser_batch$/, '');
-    for (const a of input.actions) if (a && a.name) out.push(...classify(prefix + a.name, a.input || {}, null).map(e => ({ ...e, keys: e.ev === 'open' ? [] : e.keys })));
+    for (const a of input.actions) if (a && a.name) out.push(...classify(prefix + a.name, a.input || {}, null));
     return out;
   }
 
@@ -419,6 +419,11 @@ function selfTest() {
   ok('resolve all clears', stop().out == null);
   post('mcp__Claude_Browser__browser_batch', { actions: [{ name: 'navigate', input: { url: 'https://a.b' } }, { name: 'tabs_create', input: {} }] }, 'ok');
   ok('batch opens logged', stop().out?.decision === 'block');
+  cli('resolve', 'all', 'gone', '--session', S);
+  post('mcp__claude-in-chrome__navigate', { url: 'https://a.b', newTab: true }, 'Executed on tabId: 777');
+  for (let i = 0; i < 3; i++) post('mcp__claude-in-chrome__browser_batch', { actions: [{ name: 'navigate', input: { tabId: 777, url: 'https://a.b/' + i } }] }, 'ok');
+  post('mcp__claude-in-chrome__tabs_close_mcp', { tabId: 777 }, 'closed');
+  ok('page loads in a batch reuse the same tab (no duplicates)', stop().out == null);
   cli('resolve', 'all', 'gone', '--session', S);
   ok('subagent without id never blocked', run('substop', { session_id: S, stop_hook_active: false }).out == null);
   post('PowerShell', { command: 'node "C:/x/door.mjs" list' }, '');
